@@ -24,7 +24,6 @@ import Validator from "@/Rule/Validator"
 
 
 alias NumberedLine = #[Integer, String]
-
 // a virtual file represents:
 
 // - a file's path 
@@ -39,11 +38,6 @@ export type ConcreteFile state
     // the metadata record
     state,
   )
-
-export state = where {
-  ConcreteFile(_, _, s) =>
-    s
-}
 export path = where {
   ConcreteFile(p, _, _) =>
     p
@@ -52,13 +46,14 @@ export lines = where {
   ConcreteFile(_, l, _) =>
     l
 }
-
-
+export state = where {
+  ConcreteFile(_, _, s) =>
+    s
+}
 export mapState = (f, m) => where(m) {
   ConcreteFile(i, b, x) =>
     ConcreteFile(i, b, f(x))
 }
-
 instance Functor ConcreteFile {
   map = mapState
 }
@@ -66,21 +61,17 @@ export mapLines = (f, m) => where(m) {
   ConcreteFile(i, b, x) =>
     ConcreteFile(i, f(b), x)
 }
-
 export forceVFileError = Wish.mapRej((_) => Errors.InvalidSource)
-
-
 bodyToNumberedLines :: String -> List NumberedLine
 export bodyToNumberedLines = pipe(
   String.lines,
   List.mapWithIndex((x, i) => #[i, x]),
 )
-
 runBodyValidation :: a -> String -> List (BodyValidator a) -> Boolean
 export runBodyValidation = (_state, body, vals) => {
   validate = (passing, list) => where(list) {
     [] =>
-      true
+      passing
 
     [check, ...z] =>
       passing && validate(check(_state, body), z)
@@ -90,7 +81,6 @@ export runBodyValidation = (_state, body, vals) => {
     validate(true),
   )(vals)
 }
-
 validateBody :: a -> List (Rule a) -> String -> #[Boolean, String]
 export validateBody = (_state, rules, body) => pipe(
   List.all(
@@ -108,7 +98,6 @@ export validateBody = (_state, rules, body) => pipe(
   ),
   (valid) => #[valid, body],
 )(rules)
-
 processBodyTransformers :: a
   -> List (BodyTransformer a)
   -> List NumberedLine
@@ -136,7 +125,6 @@ processBodyTransformers = (_state, transformers, body) => {
   }
   return helper(_state, body, transformers)
 }
-
 encodeStateByLine :: a -> List (Rule a) -> List NumberedLine -> #[a, List VFileLine]
 encodeStateByLine = (_state, rules, _lines) => {
   ruler = pipe(
@@ -155,8 +143,6 @@ encodeStateByLine = (_state, rules, _lines) => {
   }
   return helper(_state, _lines, [])
 }
-
-
 modifyBodyByRules :: List (Rule a) -> a -> String -> #[a, List VFileLine]
 export modifyBodyByRules = (rules, _state, body) => {
   bodyTransformers = pipe(
@@ -184,14 +170,11 @@ export modifyBodyByRules = (rules, _state, body) => {
     ),
   )(body)
 }
-
-
-export alias Processor state = String -> List (Rule a) -> a -> String -> ConcreteFile state
-
+export alias Processor a state = String -> List (Rule a) -> a -> String -> ConcreteFile state
 // somewhere we need to convert our entities into coherent rules
 // this should be trivial for the LineMatcher values
 
-concretizeBody :: Processor a
+concretizeBody :: Processor a state
 export concretizeBody = (src, rules, _state, raw) => pipe(
   modifyBodyByRules(rules, _state),
   where {
@@ -199,7 +182,6 @@ export concretizeBody = (src, rules, _state, raw) => pipe(
       ConcreteFile(src, ratifiedBod, newState)
   },
 )(raw)
-
 export type VirtualFile state
   = VirtualFile(
     // name
@@ -209,7 +191,6 @@ export type VirtualFile state
     // inner shape
     ConcreteFile state,
   )
-
 cfileWithState :: String -> List (Rule a) -> a -> String -> #[Boolean, ConcreteFile a]
 export cfileWithState = (srcPath, rules, _state, rawBod) => pipe(
   validateBody(_state, rules),
@@ -219,7 +200,6 @@ export cfileWithState = (srcPath, rules, _state, rawBod) => pipe(
       #[valid, concretizeBody(srcPath, rules, _state, body)]
   },
 )(rawBod)
-
 vfileWithState :: String -> String -> List (Rule a) -> a -> String -> #[Boolean, VirtualFile a]
 export vfileWithState = (vFileName, srcPath, rules, _state, rawBod) => pipe(
   validateBody(_state, rules),
@@ -228,11 +208,8 @@ export vfileWithState = (vFileName, srcPath, rules, _state, rawBod) => pipe(
       #[valid, VirtualFile(vFileName, rules, concretizeBody(srcPath, rules, _state, body))]
   },
 )(rawBod)
-
-
 export alias VFile a = Wish VFileError (VirtualFile a)
 export alias WishCFile a = Wish VFileError (ConcreteFile a)
-
 vFileFromPath :: String -> String -> List (Rule a) -> a -> VFile a
 export vFileFromPath = (name, src, rules, _state) => pipe(
   File.read,
@@ -249,7 +226,6 @@ export vFileFromPath = (name, src, rules, _state) => pipe(
     },
   ),
 )(src)
-
 fromPath :: String -> List (Rule a) -> a -> WishCFile a
 export fromPath = (src, rules, _state) => pipe(
   File.read,
@@ -266,13 +242,10 @@ export fromPath = (src, rules, _state) => pipe(
     },
   ),
 )(src)
-
 export alias ConcreteTransformer a b = String -> List VFileLine -> a -> b
-
 export transform = (fn, file) => where(file) {
   ConcreteFile(p, _lines, _state) =>
     fn(p, _lines, _state)
 }
-
 postTransform :: ConcreteTransformer a b -> WishCFile a -> Wish VFileError b
 export postTransform = (fn, wfile) => map(transform(fn), wfile)

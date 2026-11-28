@@ -13,10 +13,6 @@ import Validator from "@/Rule/Validator"
 
 
 
-export type RuleAffect = BodyAffect | LineAffect
-
-
-
 // a rule consists of validations
 // and transformers
 // either can apply to the raw body
@@ -24,7 +20,6 @@ export type RuleAffect = BodyAffect | LineAffect
 // export type Rule a = Rule(List (Validator a), List (Transformer a))
 
 alias Id = String
-
 // TODO: we need to eventually make rules fixable
 
 
@@ -49,11 +44,8 @@ export type Rule a
     // transformers
     List (BodyTransformer a),
   )
-
 export bodyRule = BodyRule
-
 export lineRule = LineRule
-
 export fixable = where {
   LineRule(x, _, _, _) =>
     x
@@ -96,21 +88,14 @@ export lineTransformers = where {
   _ =>
     []
 }
-
-
 select = (fn, filter) => pipe(
   fn,
   List.filter(filter),
 )
-
-
-
 export bodyStateTransformers = select(bodyTransformers, BTransformer.isState)
 export lineStateTransformers = select(lineTransformers, LTransformer.isState)
-
 export lineRawTransformers = select(lineTransformers, LTransformer.isRaw)
 export bodyRawTransformers = select(bodyTransformers, BTransformer.isRaw)
-
 export isBody = where {
   BodyRule(_, _, _, _) =>
     true
@@ -119,7 +104,6 @@ export isBody = where {
     false
 }
 export isLine = Fn.complement(isBody)
-
 validateLine :: a -> Integer -> String -> LineValidator a -> Boolean
 export validateLine = (meta, lineNum, currentLine, check) => where(check) {
   Validator.LineValidator(runner) =>

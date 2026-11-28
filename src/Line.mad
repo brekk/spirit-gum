@@ -19,14 +19,11 @@ import Transformer from "@/Rule/TransformerLine"
 
 
 export alias LoopState = { done :: Boolean, failReason :: Maybe VFileError, valid :: Boolean }
-
 export type VFileLine
   = InvalidLine(Integer, VFileError)
   | ValidLine(Integer, String)
   | EmptyLine(Integer)
   | VirtualLine(String)
-
-
 instance Comparable VFileLine {
   compare = (a, b) => {
     _a = getLineNumber(a)
@@ -34,7 +31,6 @@ instance Comparable VFileLine {
     return _a == _b ? EQ : _a < _b ? LT : GT
   }
 }
-
 getLineNumber :: VFileLine -> Integer
 export getLineNumber = where {
   InvalidLine(i, _) =>
@@ -49,7 +45,6 @@ export getLineNumber = where {
   VirtualLine(_) =>
     -1
 }
-
 isEmpty :: VFileLine -> Boolean
 export isEmpty = where {
   EmptyLine(_) =>
@@ -58,7 +53,6 @@ export isEmpty = where {
   _ =>
     false
 }
-
 isValid :: VFileLine -> Boolean
 export isValid = where {
   ValidLine(_, _) =>
@@ -67,7 +61,6 @@ export isValid = where {
   _ =>
     false
 }
-
 isInvalid :: VFileLine -> Boolean
 export isInvalid = where {
   InvalidLine(_, _) =>
@@ -76,14 +69,11 @@ export isInvalid = where {
   _ =>
     false
 }
-
-
 export hasNoRemainingLineRules = pipe(
   List.filter(Rule.isLine),
   List.length,
   Fn.equals(0),
 )
-
 safeRender :: VFileLine -> Maybe String
 export safeRender = where {
   ValidLine(_, x) =>
@@ -95,14 +85,11 @@ export safeRender = where {
   _ =>
     Nothing
 }
-
 export render = pipe(
   safeRender,
   fromMaybe(""),
 )
-
-
-export mapLine = (fn, x) => where {
+export mapLine = (fn, x) => where(x) {
   ValidLine(i, j) =>
     ValidLine(i, fn(j))
 
@@ -112,7 +99,6 @@ export mapLine = (fn, x) => where {
   _ =>
     x
 }
-
 transformLine :: a -> Integer -> String -> List (LineTransformer a) -> #[a, String]
 export transformLine = (meta, index, rawLine, trs) => {
   helper = (currentLine, state, steps) => where(steps) {
@@ -136,10 +122,7 @@ export transformLine = (meta, index, rawLine, trs) => {
   }
   return helper(rawLine, meta, trs)
 }
-
 export validOrEmptyLine = (idx, x) => x == "" ? EmptyLine(idx) : ValidLine(idx, x)
-
-
 processRules :: List (Rule a) -> a -> #[Integer, String] -> #[a, VFileLine]
 export processRules = (_rules, _state, _lineTuple) => {
   recurseRules :: Integer -> String -> a -> LoopState -> List (Rule a) -> #[a, VFileLine]

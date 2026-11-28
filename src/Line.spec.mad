@@ -18,9 +18,9 @@ report(
     #[Line.InvalidLine(1000, Errors.DynamicError("Barf smells")), 1000],
     #[Line.ValidLine(1000, "Barf smells"), 1000],
     #[Line.EmptyLine(1000), 1000],
+    #[Line.VirtualLine(""), -1],
   ],
 )
-
 report(
   List.sort,
   "Lines are comparable",
@@ -53,7 +53,6 @@ report(
     #[Line.InvalidLine(3, Errors.DynamicError("nope")), false],
   ],
 )
-
 report(
   Line.isValid,
   "Line.isValid",
@@ -72,13 +71,25 @@ report(
     #[Line.InvalidLine(3, Errors.DynamicError("nope")), true],
   ],
 )
-
 report(
   Line.safeRender,
   "Line.safeRender - render maybe-wrapped values",
   [
     #[Line.ValidLine(100, "cool"), Just("cool")],
     #[Line.InvalidLine(100, Errors.DynamicError("hooray")), Nothing],
+    #[Line.VirtualLine("hooray"), Just("hooray")],
+  ],
+)
+report(
+  Line.mapLine((x) => x ++ x),
+  "Line.mapLine - transforms valid and virtual lines",
+  [
+    #[Line.ValidLine(100, "cool"), Line.ValidLine(100, "coolcool")],
+    #[
+      Line.InvalidLine(100, Errors.DynamicError("hooray")),
+      Line.InvalidLine(100, Errors.DynamicError("hooray")),
+    ],
+    #[Line.VirtualLine("hooray"), Line.VirtualLine("hoorayhooray")],
   ],
 )
 report(
@@ -94,7 +105,6 @@ testTransformLine(
   "Line.transformLine - glues raw state and line when given no transformations",
   [#[#[{ testing: true }, 100, "line", []], #[{ testing: true }, "line"]]],
 )
-
 RULE_TRANSFORM_HARNESS = [
   Transformer.LineTransformer((_, _, line) => line ++ " <>"),
   Transformer.LineStateTransformer((state, _, _) => ({ ...state, one: true })),
@@ -102,7 +112,6 @@ RULE_TRANSFORM_HARNESS = [
     (state, _, line) => #[({ ...state, two: true }), line ++ " " ++ line],
   ),
 ]
-
 testTransformLine(
   "Line.transformLine - applies transformations in order",
   [
@@ -112,9 +121,7 @@ testTransformLine(
     ],
   ],
 )
-
 testProcessRules = report(caseN3(Line.processRules))
-
 testProcessRules(
   "Line.processRules - applies transformation when valid",
   [
@@ -128,7 +135,6 @@ testProcessRules(
     ],
   ],
 )
-
 testProcessRules(
   "Line.processRules - does nothing with no rules",
   [
@@ -138,7 +144,6 @@ testProcessRules(
     ],
   ],
 )
-
 testProcessRules(
   "Line.processRules - does nothing when validator says no",
   [
@@ -182,7 +187,6 @@ testProcessRules(
     ],
   ],
 )
-
 report(
   Line.validOrEmptyLine(100),
   "Line.validOrEmptyLine - easy constructor for the non-InvalidLines",
