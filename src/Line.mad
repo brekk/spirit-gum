@@ -12,7 +12,6 @@ import { Just, Nothing } from "Maybe"
 import String from "String"
 
 import Errors from "@/Errors"
-import { log } from "@/Log"
 import Rule from "@/Rule"
 import Transformer from "@/Rule/TransformerLine"
 

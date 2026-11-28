@@ -6,7 +6,7 @@ import Fn from "Function"
 import List from "List"
 import String from "String"
 
-import { log } from "@/Log"
+import Log from "@/Log"
 import BTransformer from "@/Rule/TransformerBody"
 import LTransformer from "@/Rule/TransformerLine"
 import Validator from "@/Rule/Validator"

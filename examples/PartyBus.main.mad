@@ -1,7 +1,6 @@
 import String from "String"
 
 import Shared from "@/ExampleUtilities"
-import { log } from "@/Log"
 import Rule from "@/Rule"
 import BTransformer from "@/Rule/TransformerBody"
 import Validator from "@/Rule/Validator"
@@ -11,8 +10,6 @@ import VFile from "@/VFile"
 
 SOURCE = "./src/Log.mad"
 INITIAL_STATE = { opinionated: false }
-
-
 main = () => {
   myVFile = VFile.fromPath(
     SOURCE,

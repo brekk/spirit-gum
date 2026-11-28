@@ -7,7 +7,7 @@ import Wish from "Wish"
 
 import MadLint from "./MadLint"
 import Shared from "@/ExampleUtilities"
-import { log } from "@/Log"
+import Log from "@/Log"
 import VFile from "@/VFile"
 
 
@@ -15,18 +15,12 @@ import VFile from "@/VFile"
 SOURCE = "./src/VFile.mad"
 SOURCE2 = "./src/Rule/TransformerLine.mad"
 SOURCE3 = "./examples/MadLint/Type.mad"
-
-
-
 INITIAL_STATE :: State
 INITIAL_STATE = { assignments: [], signatures: [], types: [] }
-
-
-
 // map(log.main("processed?!")),
 
 main = () => {
-  log.main("hey!", MadLint.RULES)
+  Log.env.main("hey!", MadLint.RULES)
   doIt :: String -> Wish VFileError (ConcreteFile a)
   doIt = (v) => pipe(
     VFile.fromPath(v, MadLint.RULES),

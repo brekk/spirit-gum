@@ -16,7 +16,7 @@ import Wish from "Wish"
 
 import Errors from "@/Errors"
 import Line from "@/Line"
-import { log, tapped } from "@/Log"
+import Log from "@/Log"
 import Rule from "@/Rule"
 import BodyTransformer from "@/Rule/TransformerBody"
 import Validator from "@/Rule/Validator"
@@ -86,11 +86,13 @@ export validateBody = (_state, rules, body) => pipe(
   List.all(
     where {
       Rule.BodyRule(fixable, id, vals, trans) =>
-        tapped.vfileV(
-          id,
-          (success) => success ? "passed!" : "failed",
-          runBodyValidation(_state, body, vals),
-        )
+        Log
+          .tapped
+          .vfileValidator(
+            id,
+            (success) => success ? "passed!" : "failed",
+            runBodyValidation(_state, body, vals),
+          )
 
       _ =>
         true
@@ -128,7 +130,7 @@ processBodyTransformers = (_state, transformers, body) => {
 encodeStateByLine :: a -> List (Rule a) -> List NumberedLine -> #[a, List VFileLine]
 encodeStateByLine = (_state, rules, _lines) => {
   ruler = pipe(
-    tapped.vfileR("loading line rules:", map(Rule.id)),
+    Log.tapped.vfileRule("loading line rules:", map(Rule.id)),
     Line.processRules,
   )(rules)
   helper = (x, stack, processed) => where(stack) {
@@ -147,7 +149,7 @@ modifyBodyByRules :: List (Rule a) -> a -> String -> #[a, List VFileLine]
 export modifyBodyByRules = (rules, _state, body) => {
   bodyTransformers = pipe(
     List.filter(Rule.isBody),
-    map(tapped.vfileR("loading rule:", Rule.id)),
+    map(Log.tapped.vfileRule("loading rule:", Rule.id)),
     chain(Rule.bodyTransformers),
   )(rules)
   return pipe(
@@ -157,17 +159,19 @@ export modifyBodyByRules = (rules, _state, body) => {
       #[newState, newBod] =>
         encodeStateByLine(newState, rules, newBod)
     },
-    tapped.vfileR(
-      "processed",
-      where {
-        #[newState, newBody] =>
-          pipe(
-            List.length,
-            show,
-          )(newBody)
-            ++ " lines"
-      },
-    ),
+    Log
+      .tapped
+      .vfileRule(
+        "processed",
+        where {
+          #[newState, newBody] =>
+            pipe(
+              List.length,
+              show,
+            )(newBody)
+              ++ " lines"
+        },
+      ),
   )(body)
 }
 export alias Processor a state = String -> List (Rule a) -> a -> String -> ConcreteFile state

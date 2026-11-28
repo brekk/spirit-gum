@@ -7,7 +7,7 @@ import Version from "mad-at-json/Version"
 
 import Shared from "@/ExampleUtilities"
 import Line from "@/Line"
-import { log } from "@/Log"
+import Log from "@/Log"
 import MadlibJson from "@/MadlibJson"
 import Rule from "@/Rule"
 import BTransformer from "@/Rule/TransformerBody"
