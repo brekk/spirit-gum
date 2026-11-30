@@ -3,15 +3,14 @@ import String from "String"
 import Exam from "exam"
 import Study from "study"
 
-import { StaticError } from "@/Errors"
 import Line from "@/Line"
 import Rule from "@/Rule"
-import { BodyValidator } from "@/Rule/Validator"
+import { BodyRule, BodyValidator, ConcreteFile, LineRule, ValidLine } from "@/SpiritGum"
 import VFile from "@/VFile"
 
 
 
-minimumViableFile = VFile.ConcreteFile("yes", [], {})
+minimumViableFile = ConcreteFile("yes", [], {})
 Study.report(VFile.path, "path", [#[minimumViableFile, "yes"]])
 Study.report(VFile.lines, "lines", [#[minimumViableFile, []]])
 Study.report(VFile.state, "lines", [#[minimumViableFile, {}]])
@@ -29,7 +28,7 @@ Study.report(
     VFile.state,
   ),
   "map",
-  [#[VFile.ConcreteFile("yes", [], { x: "hey" }), { x: "heyhey" }]],
+  [#[ConcreteFile("yes", [], { x: "hey" }), { x: "heyhey" }]],
 )
 Study.report(
   pipe(
@@ -37,7 +36,7 @@ Study.report(
     VFile.lines,
   ),
   "mapLines",
-  [#[VFile.ConcreteFile("yes", [], { x: "hey" }), []]],
+  [#[ConcreteFile("yes", [], { x: "hey" }), []]],
 )
 Study.report(
   VFile.bodyToNumberedLines,
@@ -52,7 +51,7 @@ Study.report(
 TEST_STATE = { test: "yes", important: "nope" }
 ALPHA = "a\nb\nc\nd\nelephant"
 noElephantsInTheBody = BodyValidator((_, bod) => !String.match("elephant", bod))
-elephantitisBodyRule = Rule.BodyRule(false, "elephantitis", [noElephantsInTheBody], [])
+elephantitisBodyRule = BodyRule(false, "elephantitis", [noElephantsInTheBody], [])
 Study.report(
   VFile.runBodyValidation(TEST_STATE, ALPHA),
   "runBodyValidation",
@@ -64,7 +63,7 @@ Study.report(
   [
     #[[], #[true, ALPHA]],
     #[[elephantitisBodyRule], #[false, ALPHA]],
-    #[[Rule.LineRule(false, "thisIsActuallyALineRule", [], [])], #[true, ALPHA]],
+    #[[LineRule(false, "thisIsActuallyALineRule", [], [])], #[true, ALPHA]],
   ],
 )
 Study.report(
@@ -76,11 +75,11 @@ Study.report(
       #[
         TEST_STATE,
         [
-          Line.ValidLine(1, "a"),
-          Line.ValidLine(2, "b"),
-          Line.ValidLine(3, "c"),
-          Line.ValidLine(4, "d"),
-          Line.ValidLine(5, "elephant"),
+          ValidLine(1, "a"),
+          ValidLine(2, "b"),
+          ValidLine(3, "c"),
+          ValidLine(4, "d"),
+          ValidLine(5, "elephant"),
         ],
       ],
     ],
@@ -89,11 +88,11 @@ Study.report(
       #[
         TEST_STATE,
         [
-          Line.ValidLine(1, "a"),
-          Line.ValidLine(2, "b"),
-          Line.ValidLine(3, "c"),
-          Line.ValidLine(4, "d"),
-          Line.ValidLine(5, "elephant"),
+          ValidLine(1, "a"),
+          ValidLine(2, "b"),
+          ValidLine(3, "c"),
+          ValidLine(4, "d"),
+          ValidLine(5, "elephant"),
         ],
       ],
     ],

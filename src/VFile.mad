@@ -1,9 +1,17 @@
 import type { Whim } from "whim"
 
-import type { VFileLine } from "@/Line"
-import type { Rule } from "@/Rule"
-import type { BodyTransformer } from "@/Rule/TransformerBody"
-import type { BodyValidator } from "@/Rule/Validator"
+import type {
+  BodyTransformer,
+  BodyValidator,
+  ConcreteFile,
+  NumberedLine,
+  Processor,
+  Rule,
+  VFile,
+  VFileLine,
+  VirtualFile,
+  WhimCFile,
+} from "@/SpiritGum"
 
 import File from "File"
 import List from "List"
@@ -18,27 +26,25 @@ import Errors from "@/Errors"
 import Line from "@/Line"
 import Log from "@/Log"
 import Rule from "@/Rule"
-import BodyTransformer from "@/Rule/TransformerBody"
 import Validator from "@/Rule/Validator"
+import {
+  BodyRawTransformer,
+  BodyRule,
+  BodyStateTransformer,
+  BodyTransformer,
+  BodyValidator,
+  ConcreteFile,
+  VirtualFile,
+} from "@/SpiritGum"
 
 
 
-alias NumberedLine = #[Integer, String]
 // a virtual file represents:
 
 // - a file's path 
 // - a file's raw body
 // - a _state which is produced by transforming path and the raw body
 
-export type ConcreteFile state
-  = ConcreteFile(
-    // source path
-    String,
-    // lines
-    List VFileLine,
-    // the metadata record
-    state,
-  )
 export path = where {
   ConcreteFile(p, _, _) =>
     p
@@ -78,7 +84,7 @@ export runBodyValidation = (_state, body, vals) => {
       passing && validate(check(_state, body), z)
   }
   return pipe(
-    map(where { Validator.BodyValidator(fn) => fn }),
+    map(where { BodyValidator(fn) => fn }),
     validate(true),
   )(vals)
 }
@@ -86,7 +92,7 @@ validateBody :: a -> List (Rule a) -> String -> #[Boolean, String]
 export validateBody = (_state, rules, body) => pipe(
   List.all(
     where {
-      Rule.BodyRule(fixable, id, vals, trans) =>
+      BodyRule(fixable, id, vals, trans) =>
         Log
           .tapped
           .vfileValidator(
@@ -113,13 +119,13 @@ processBodyTransformers = (_state, transformers, body) => {
 
     [a, ...rest] =>
       where(a) {
-        BodyTransformer.BodyTransformer(fn) =>
+        BodyTransformer(fn) =>
           helper(newState, fn(newState, numBod), rest)
 
-        BodyTransformer.BodyStateTransformer(fn) =>
+        BodyStateTransformer(fn) =>
           helper(fn(newState, numBod), numBod, rest)
 
-        BodyTransformer.BodyRawTransformer(fn) =>
+        BodyRawTransformer(fn) =>
           where(fn(newState, numBod)) {
             #[newnewState, bodbod] =>
               helper(newnewState, bodbod, rest)
@@ -175,7 +181,6 @@ export modifyBodyByRules = (rules, _state, body) => {
       ),
   )(body)
 }
-export alias Processor a state = String -> List (Rule a) -> a -> String -> ConcreteFile state
 // somewhere we need to convert our entities into coherent rules
 // this should be trivial for the LineMatcher values
 
@@ -187,15 +192,6 @@ export concretizeBody = (src, rules, _state, raw) => pipe(
       ConcreteFile(src, ratifiedBod, newState)
   },
 )(raw)
-export type VirtualFile state
-  = VirtualFile(
-    // name
-    String,
-    // rules
-    List (Rule state),
-    // inner shape
-    ConcreteFile state,
-  )
 cfileWithState :: String -> List (Rule a) -> a -> String -> #[Boolean, ConcreteFile a]
 export cfileWithState = (srcPath, rules, _state, rawBod) => pipe(
   validateBody(_state, rules),
@@ -213,8 +209,6 @@ export vfileWithState = (vFileName, srcPath, rules, _state, rawBod) => pipe(
       #[valid, VirtualFile(vFileName, rules, concretizeBody(srcPath, rules, _state, body))]
   },
 )(rawBod)
-export alias VFile a = Whim (VirtualFile a)
-export alias WhimCFile a = Whim (ConcreteFile a)
 vFileFromPath :: String -> String -> List (Rule a) -> a -> VFile a
 export vFileFromPath = (name, src, rules, _state) => pipe(
   File.read,

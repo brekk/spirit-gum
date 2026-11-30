@@ -1,6 +1,4 @@
-import type { BodyTransformer } from "@/Rule/TransformerBody"
-import type { LineTransformer } from "@/Rule/TransformerLine"
-import type { BodyValidator, LineValidator } from "@/Rule/Validator"
+import type { LineValidator } from "@/SpiritGum"
 
 import Fn from "Function"
 import List from "List"
@@ -9,7 +7,7 @@ import String from "String"
 import Log from "@/Log"
 import BTransformer from "@/Rule/TransformerBody"
 import LTransformer from "@/Rule/TransformerLine"
-import Validator from "@/Rule/Validator"
+import { BodyRule, LineRule, LineValidator } from "@/SpiritGum"
 
 
 
@@ -19,31 +17,8 @@ import Validator from "@/Rule/Validator"
 // or line by line
 // export type Rule a = Rule(List (Validator a), List (Transformer a))
 
-alias Id = String
 // TODO: we need to eventually make rules fixable
 
-
-export type Rule a
-  = LineRule(
-    // fixable
-    Boolean,
-    // id
-    Id,
-    // validators
-    List (LineValidator a),
-    // transformers
-    List (LineTransformer a),
-  )
-  | BodyRule(
-    // fixable
-    Boolean,
-    // id
-    Id,
-    // validators
-    List (BodyValidator a),
-    // transformers
-    List (BodyTransformer a),
-  )
 export bodyRule = BodyRule
 export lineRule = LineRule
 export fixable = where {
@@ -106,6 +81,6 @@ export isBody = where {
 export isLine = Fn.complement(isBody)
 validateLine :: a -> Integer -> String -> LineValidator a -> Boolean
 export validateLine = (meta, lineNum, currentLine, check) => where(check) {
-  Validator.LineValidator(runner) =>
+  LineValidator(runner) =>
     runner(meta, lineNum, currentLine)
 }

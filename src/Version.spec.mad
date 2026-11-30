@@ -1,0 +1,7 @@
+import Study from "Study"
+
+import { VERSION } from "@/Version"
+
+
+
+Study.report((x) => x == x, "VERSION", [#[VERSION, true]])

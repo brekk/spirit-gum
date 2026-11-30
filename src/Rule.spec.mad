@@ -1,22 +1,27 @@
 import { caseN2, report } from "Study"
 
 import Rule from "@/Rule"
-import BTransformer from "@/Rule/TransformerBody"
-import LTransformer from "@/Rule/TransformerLine"
-import Validator from "@/Rule/Validator"
+import {
+  BodyRule,
+  BodyTransformer,
+  BodyValidator,
+  LineRule,
+  LineTransformer,
+  LineValidator,
+} from "@/SpiritGum"
 
 
 
-bodyVal = Validator.BodyValidator((_, _) => true)
-lineVal = Validator.LineValidator((_, _, _) => true)
+bodyVal = BodyValidator((_, _) => true)
+lineVal = LineValidator((_, _, _) => true)
 BODY_VALS = [bodyVal]
 LINE_VALS = [lineVal]
-bodyTrans = BTransformer.BodyTransformer((_, body) => body)
+bodyTrans = BodyTransformer((_, body) => body)
 BODY_TRANS = [bodyTrans]
-lineTrans = LTransformer.LineTransformer((_, _, x) => x)
+lineTrans = LineTransformer((_, _, x) => x)
 LINE_TRANS = [lineTrans]
-BODY_HARNESS = Rule.BodyRule(false, "smoke-test-body", BODY_VALS, BODY_TRANS)
-LINE_HARNESS = Rule.LineRule(false, "smoke-test-line", LINE_VALS, LINE_TRANS)
+BODY_HARNESS = BodyRule(false, "smoke-test-body", BODY_VALS, BODY_TRANS)
+LINE_HARNESS = LineRule(false, "smoke-test-line", LINE_VALS, LINE_TRANS)
 report(Rule.fixable, "fixable", [#[BODY_HARNESS, false], #[LINE_HARNESS, false]])
 report(Rule.id, "id", [#[BODY_HARNESS, "smoke-test-body"], #[LINE_HARNESS, "smoke-test-line"]])
 report(Rule.bodyValidators, "validators", [#[BODY_HARNESS, BODY_VALS]])

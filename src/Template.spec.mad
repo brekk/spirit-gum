@@ -1,0 +1,23 @@
+import Study from "study"
+
+import { ConcreteFile, Renderer, ValidLine } from "@/SpiritGum"
+import Template from "@/Template"
+
+
+
+Study.report(
+  Template.renderWithConverter((_) => [], Renderer((b, l, x) => show({ b, l, x }))),
+  "renderWithConverter",
+  [
+    #[ConcreteFile("blahpath", [], {}), `{ b: "blahpath", l: [], x: {} }`],
+    #[ConcreteFile("blahpath", [ValidLine(1, "yes")], {}), `{ b: "blahpath", l: [], x: {} }`],
+  ],
+)
+Study.report(
+  Template.render(Renderer((b, l, x) => show({ b, l, x }))),
+  "render",
+  [
+    #[ConcreteFile("blahpath", [], {}), `{ b: "blahpath", l: [], x: {} }`],
+    #[ConcreteFile("blahpath", [ValidLine(1, "yes")], {}), `{ b: "blahpath", l: ["yes"], x: {} }`],
+  ],
+)

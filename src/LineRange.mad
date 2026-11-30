@@ -1,18 +1,7 @@
-import type { Maybe } from "Maybe"
-
-import type { VFileLine } from "@/Line"
+import { LineSelection } from "@/SpiritGum"
 
 
 
-export type Selection
-  = LineSelection(
-    // name
-    String,
-    // range start
-    Integer,
-    // range end
-    Integer,
-  )
 export name = where {
   LineSelection(n, _, _) =>
     n

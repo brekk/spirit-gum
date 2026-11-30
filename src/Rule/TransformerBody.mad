@@ -1,11 +1,9 @@
-alias NumberedLine = #[Integer, String]
-export alias BodyTransformerFunction a = a -> List NumberedLine -> List NumberedLine
-export alias BodyStateTransformerFunction a = a -> List NumberedLine -> a
-export alias BodyRawTransformerFunction a = a -> List NumberedLine -> #[a, List NumberedLine]
-export type BodyTransformer a
-  = BodyTransformer(BodyTransformerFunction a)
-  | BodyStateTransformer(BodyStateTransformerFunction a)
-  | BodyRawTransformer(BodyRawTransformerFunction a)
+import type { BodyTransformer } from "@/SpiritGum"
+
+import { BodyRawTransformer, BodyStateTransformer, BodyTransformer } from "@/SpiritGum"
+
+
+
 export ofBody = BodyTransformer
 export ofBodyState = BodyStateTransformer
 export ofBodyRaw = BodyRawTransformer

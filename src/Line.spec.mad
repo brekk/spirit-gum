@@ -8,6 +8,18 @@ import Line from "@/Line"
 import Rule from "@/Rule"
 import Transformer from "@/Rule/TransformerLine"
 import Validator from "@/Rule/Validator"
+import {
+  BodyValidator,
+  DynamicError,
+  EmptyLine,
+  InvalidLine,
+  LineRawTransformer,
+  LineStateTransformer,
+  LineTransformer,
+  LineValidator,
+  ValidLine,
+  VirtualLine,
+} from "@/SpiritGum"
 
 
 
@@ -15,10 +27,10 @@ report(
   Line.getLineNumber,
   "Line.getLineNumber - grabs the one value that unifies all lines",
   [
-    #[Line.InvalidLine(1000, Errors.DynamicError("Barf smells")), 1000],
-    #[Line.ValidLine(1000, "Barf smells"), 1000],
-    #[Line.EmptyLine(1000), 1000],
-    #[Line.VirtualLine(""), -1],
+    #[InvalidLine(1000, DynamicError("Barf smells")), 1000],
+    #[ValidLine(1000, "Barf smells"), 1000],
+    #[EmptyLine(1000), 1000],
+    #[VirtualLine(""), -1],
   ],
 )
 report(
@@ -27,18 +39,18 @@ report(
   [
     #[
       [
-        Line.EmptyLine(1),
-        Line.InvalidLine(10000, Errors.DynamicError("Bad")),
-        Line.ValidLine(1000, "Cool"),
-        Line.EmptyLine(2),
-        Line.ValidLine(2, "hey"),
+        EmptyLine(1),
+        InvalidLine(10000, DynamicError("Bad")),
+        ValidLine(1000, "Cool"),
+        EmptyLine(2),
+        ValidLine(2, "hey"),
       ],
       [
-        Line.EmptyLine(1),
-        Line.EmptyLine(2),
-        Line.ValidLine(2, "hey"),
-        Line.ValidLine(1000, "Cool"),
-        Line.InvalidLine(10000, Errors.DynamicError("Bad")),
+        EmptyLine(1),
+        EmptyLine(2),
+        ValidLine(2, "hey"),
+        ValidLine(1000, "Cool"),
+        InvalidLine(10000, DynamicError("Bad")),
       ],
     ],
   ],
@@ -48,57 +60,51 @@ report(
   Line.isEmpty,
   "Line.isEmpty",
   [
-    #[Line.EmptyLine(1), true],
-    #[Line.ValidLine(2, "no"), false],
-    #[Line.InvalidLine(3, Errors.DynamicError("nope")), false],
+    #[EmptyLine(1), true],
+    #[ValidLine(2, "no"), false],
+    #[InvalidLine(3, DynamicError("nope")), false],
   ],
 )
 report(
   Line.isValid,
   "Line.isValid",
   [
-    #[Line.EmptyLine(1), false],
-    #[Line.ValidLine(2, "no"), true],
-    #[Line.InvalidLine(3, Errors.DynamicError("nope")), false],
+    #[EmptyLine(1), false],
+    #[ValidLine(2, "no"), true],
+    #[InvalidLine(3, DynamicError("nope")), false],
   ],
 )
 report(
   Line.isInvalid,
   "Line.isInvalid",
   [
-    #[Line.EmptyLine(1), false],
-    #[Line.ValidLine(2, "no"), false],
-    #[Line.InvalidLine(3, Errors.DynamicError("nope")), true],
+    #[EmptyLine(1), false],
+    #[ValidLine(2, "no"), false],
+    #[InvalidLine(3, DynamicError("nope")), true],
   ],
 )
 report(
   Line.safeRender,
   "Line.safeRender - render maybe-wrapped values",
   [
-    #[Line.ValidLine(100, "cool"), Just("cool")],
-    #[Line.InvalidLine(100, Errors.DynamicError("hooray")), Nothing],
-    #[Line.VirtualLine("hooray"), Just("hooray")],
+    #[ValidLine(100, "cool"), Just("cool")],
+    #[InvalidLine(100, DynamicError("hooray")), Nothing],
+    #[VirtualLine("hooray"), Just("hooray")],
   ],
 )
 report(
   Line.mapLine((x) => x ++ x),
   "Line.mapLine - transforms valid and virtual lines",
   [
-    #[Line.ValidLine(100, "cool"), Line.ValidLine(100, "coolcool")],
-    #[
-      Line.InvalidLine(100, Errors.DynamicError("hooray")),
-      Line.InvalidLine(100, Errors.DynamicError("hooray")),
-    ],
-    #[Line.VirtualLine("hooray"), Line.VirtualLine("hoorayhooray")],
+    #[ValidLine(100, "cool"), ValidLine(100, "coolcool")],
+    #[InvalidLine(100, DynamicError("hooray")), InvalidLine(100, DynamicError("hooray"))],
+    #[VirtualLine("hooray"), VirtualLine("hoorayhooray")],
   ],
 )
 report(
   Line.render,
   "Line.render - coerces everything to strings, empty ones for non-ValidLines",
-  [
-    #[Line.ValidLine(100, "cool"), "cool"],
-    #[Line.InvalidLine(100, Errors.DynamicError("hooray")), ""],
-  ],
+  [#[ValidLine(100, "cool"), "cool"], #[InvalidLine(100, DynamicError("hooray")), ""]],
 )
 testTransformLine = report(caseN4(Line.transformLine))
 testTransformLine(
@@ -106,11 +112,9 @@ testTransformLine(
   [#[#[{ testing: true }, 100, "line", []], #[{ testing: true }, "line"]]],
 )
 RULE_TRANSFORM_HARNESS = [
-  Transformer.LineTransformer((_, _, line) => line ++ " <>"),
-  Transformer.LineStateTransformer((state, _, _) => ({ ...state, one: true })),
-  Transformer.LineRawTransformer(
-    (state, _, line) => #[({ ...state, two: true }), line ++ " " ++ line],
-  ),
+  LineTransformer((_, _, line) => line ++ " <>"),
+  LineStateTransformer((state, _, _) => ({ ...state, one: true })),
+  LineRawTransformer((state, _, line) => #[({ ...state, two: true }), line ++ " " ++ line]),
 ]
 testTransformLine(
   "Line.transformLine - applies transformations in order",
@@ -131,7 +135,7 @@ testProcessRules(
         { one: false, two: false },
         #[100, "line"],
       ],
-      #[{ one: true, two: true }, Line.ValidLine(100, "line <> line <>")],
+      #[{ one: true, two: true }, ValidLine(100, "line <> line <>")],
     ],
   ],
 )
@@ -140,7 +144,7 @@ testProcessRules(
   [
     #[
       #[[], { one: false, two: false }, #[100, "line"]],
-      #[{ one: false, two: false }, Line.ValidLine(100, "line")],
+      #[{ one: false, two: false }, ValidLine(100, "line")],
     ],
   ],
 )
@@ -153,7 +157,7 @@ testProcessRules(
           Rule.lineRule(
             false,
             "test/spirit-gum/Line/processRules2",
-            [Validator.LineValidator((_, _, _) => false)],
+            [LineValidator((_, _, _) => false)],
             [],
           ),
         ],
@@ -162,7 +166,7 @@ testProcessRules(
       ],
       #[
         { one: false, two: false },
-        Line.InvalidLine(100, Errors.DynamicError("test/spirit-gum/Line/processRules2")),
+        InvalidLine(100, DynamicError("test/spirit-gum/Line/processRules2")),
       ],
     ],
   ],
@@ -176,19 +180,19 @@ testProcessRules(
           Rule.bodyRule(
             false,
             "test/spirit-gum/Line/processRules3",
-            [Validator.BodyValidator((_, _) => true)],
+            [BodyValidator((_, _) => true)],
             [],
           ),
         ],
         { one: false, two: false },
         #[100, "line"],
       ],
-      #[{ one: false, two: false }, Line.ValidLine(100, "line")],
+      #[{ one: false, two: false }, ValidLine(100, "line")],
     ],
   ],
 )
 report(
   Line.validOrEmptyLine(100),
   "Line.validOrEmptyLine - easy constructor for the non-InvalidLines",
-  [#["", Line.EmptyLine(100)], #["yo", Line.ValidLine(100, "yo")]],
+  [#["", EmptyLine(100)], #["yo", ValidLine(100, "yo")]],
 )

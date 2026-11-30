@@ -1,8 +1,6 @@
 import type { Maybe } from "Maybe"
 
-import type { VFileError } from "@/Errors"
-import type { Rule } from "@/Rule"
-import type { LineTransformer } from "@/Rule/TransformerLine"
+import type { LineTransformer, LoopState, Rule, VFileLine } from "@/SpiritGum"
 
 import { EQ, GT, LT } from "Compare"
 import Fn from "Function"
@@ -11,18 +9,21 @@ import { fromMaybe } from "Maybe"
 import { Just, Nothing } from "Maybe"
 import String from "String"
 
-import Errors from "@/Errors"
 import Rule from "@/Rule"
-import Transformer from "@/Rule/TransformerLine"
+import {
+  DynamicError,
+  EmptyLine,
+  InvalidLine,
+  LineRawTransformer,
+  LineRule,
+  LineStateTransformer,
+  LineTransformer,
+  ValidLine,
+  VirtualLine,
+} from "@/SpiritGum"
 
 
 
-export alias LoopState = { done :: Boolean, failReason :: Maybe VFileError, valid :: Boolean }
-export type VFileLine
-  = InvalidLine(Integer, VFileError)
-  | ValidLine(Integer, String)
-  | EmptyLine(Integer)
-  | VirtualLine(String)
 instance Comparable VFileLine {
   compare = (a, b) => {
     _a = getLineNumber(a)
@@ -106,13 +107,13 @@ export transformLine = (meta, index, rawLine, trs) => {
 
     [stepM, ...rest] =>
       where(stepM) {
-        Transformer.LineTransformer(step) =>
+        LineTransformer(step) =>
           helper(step(state, index, currentLine), state, rest)
 
-        Transformer.LineStateTransformer(step) =>
+        LineStateTransformer(step) =>
           helper(currentLine, step(state, index, currentLine), rest)
 
-        Transformer.LineRawTransformer(step) =>
+        LineRawTransformer(step) =>
           where(step(state, index, currentLine)) {
             #[restate, reline] =>
               helper(reline, restate, rest)
@@ -143,11 +144,11 @@ export processRules = (_rules, _state, _lineTuple) => {
 
       [rule, ...rest] =>
         where(rule) {
-          Rule.LineRule(fixable, id, validators, transformers) =>
+          LineRule(fixable, id, validators, transformers) =>
             do {
               lineValid = List.all(Rule.validateLine(state, index, line), validators)
               valid = loopState.valid && lineValid
-              failReason = !lineValid ? Just(Errors.DynamicError(id)) : loopState.failReason
+              failReason = !lineValid ? Just(DynamicError(id)) : loopState.failReason
               lineTuple = valid ? transformLine(state, index, line, transformers) : #[state, line]
               return where(lineTuple) {
                 #[finalState, newLine] =>

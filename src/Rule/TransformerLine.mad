@@ -1,10 +1,9 @@
-export alias LineTransformerFunction a = a -> Integer -> String -> String
-export alias LineStateTransformerFunction a = a -> Integer -> String -> a
-export alias LineRawTransformerFunction a = a -> Integer -> String -> #[a, String]
-export type LineTransformer a
-  = LineTransformer(LineTransformerFunction a)
-  | LineStateTransformer(LineStateTransformerFunction a)
-  | LineRawTransformer(LineRawTransformerFunction a)
+import type { LineTransformer } from "@/SpiritGum"
+
+import { LineRawTransformer, LineStateTransformer, LineTransformer } from "@/SpiritGum"
+
+
+
 export ofLine = LineTransformer
 export ofLineState = LineStateTransformer
 export ofLineRaw = LineRawTransformer

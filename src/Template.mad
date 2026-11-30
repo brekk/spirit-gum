@@ -1,19 +1,16 @@
-import type { VFileLine } from "@/Line"
-import type { ConcreteFile } from "@/VFile"
+import type { ConcreteFile, Renderer, VFileLine } from "@/SpiritGum"
 
 import Line from "@/Line"
-import VFile from "@/VFile"
+import { ConcreteFile, Renderer } from "@/SpiritGum"
 
 
 
 // the processor takes a source path string and produces a concrete file instance
 
 // the renderer takes a concrete file and produces an output
-export type Renderer state = Renderer(String -> List String -> state -> String)
-export type FileTemplate a = FileTemplate(ConcreteFile a, Renderer a)
 renderWithConverter :: (List VFileLine -> List String) -> Renderer a -> ConcreteFile a -> String
 export renderWithConverter = (lineConverter, rendererM, raw) => where(#[rendererM, raw]) {
-  #[Renderer(renderer), VFile.ConcreteFile(srcPath, lines, state)] =>
+  #[Renderer(renderer), ConcreteFile(srcPath, lines, state)] =>
     renderer(srcPath, lineConverter(lines), state)
 }
 render :: Renderer a -> ConcreteFile a -> String

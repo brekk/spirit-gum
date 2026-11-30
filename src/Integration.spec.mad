@@ -1,25 +1,39 @@
-import type { VFileError } from "@/Errors"
-import type { VFileLine } from "@/Line"
 import type {
   BodyRawTransformerFunction,
   BodyStateTransformerFunction,
   BodyTransformerFunction,
-} from "@/Rule/TransformerBody"
-import type {
+  ConcreteFile,
+  FileTemplate,
   LineRawTransformerFunction,
   LineStateTransformerFunction,
   LineTransformerFunction,
-} from "@/Rule/TransformerLine"
-import type { BodyValidator, LineValidator } from "@/Rule/Validator"
-import type { FileTemplate, Renderer } from "@/Template"
-import type { ConcreteFile, Processor, VFile, VirtualFile, WhimCFile } from "@/VFile"
+  Processor,
+  Renderer,
+  VFile,
+  VFileError,
+  VFileLine,
+  VirtualFile,
+  WhimCFile,
+} from "@/SpiritGum"
 
-import { DynamicError, StaticError, VFInvalidShape, VFInvalidSource } from "@/Errors"
 import _Line from "@/Line"
 import _Rule from "@/Rule"
 import BTransformer from "@/Rule/TransformerBody"
 import LTransformer from "@/Rule/TransformerLine"
 import _Validator from "@/Rule/Validator"
+import {
+  BodyRawTransformer,
+  BodyStateTransformer,
+  BodyTransformer,
+  ConcreteFile,
+  EmptyLine,
+  FileTemplate,
+  InvalidLine,
+  LineRawTransformer,
+  LineStateTransformer,
+  LineTransformer,
+  ValidLine,
+} from "@/SpiritGum"
 import _Template from "@/Template"
 import _VFile from "@/VFile"
 
@@ -28,11 +42,11 @@ import _VFile from "@/VFile"
 // export type FileError = KnownVFileErrorKind
 
 // export ERRORS
-export type VFileError
-export type VFileLine
-export InvalidLine = _Line.InvalidLine
-export ValidLine = _Line.ValidLine
-export EmptyLine = _Line.EmptyLine
+// export type VFileError
+// export type VFileLine
+// export InvalidLine
+// export ValidLine
+// export EmptyLine
 export Line = {
   getLineNumber: _Line.getLineNumber,
   isEmpty: _Line.isEmpty,
@@ -60,28 +74,28 @@ export Rule = {
   isLine: _Rule.isLine,
   validateLine: _Rule.validateLine,
 }
-export type BodyTransformerFunction
-export type BodyStateTransformerFunction
-export type BodyRawTransformerFunction
-export type LineTransformerFunction
-export type LineStateTransformerFunction
-export type LineRawTransformerFunction
-export BodyTransformer = BTransformer.BodyTransformer
-export BodyStateTransformer = BTransformer.BodyStateTransformer
-export BodyRawTransformer = BTransformer.BodyRawTransformer
-export LineTransformer = LTransformer.LineTransformer
-export LineStateTransformer = LTransformer.LineStateTransformer
-export LineRawTransformer = LTransformer.LineRawTransformer
-export type Renderer
-export type FileTemplate
-export FileTemplate = _Template.FileTemplate
+// export BodyRawTransformer
+// export BodyStateTransformer
+// export BodyTransformer
+// export ConcreteFile
+// export FileTemplate
+// export LineRawTransformer
+// export LineStateTransformer
+// export LineTransformer
+// export type BodyRawTransformerFunction
+// export type BodyStateTransformerFunction
+// export type BodyTransformerFunction
+// export type ConcreteFile
+// export type FileTemplate
+// export type LineRawTransformerFunction
+// export type LineStateTransformerFunction
+// export type LineTransformerFunction
+// export type Processor
+// export type Renderer
+// export type VFile
+// export type VirtualFile
+// export type WhimCFile
 export Template = { renderWithConverter: _Template.renderWithConverter, render: _Template.render }
-export type Processor
-export type VirtualFile
-export type ConcreteFile
-export ConcreteFile = _VFile.ConcreteFile
-export type VFile
-export type WhimCFile
 export VFile = {
   mapState: _VFile.mapState,
   mapLines: _VFile.mapLines,

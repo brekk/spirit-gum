@@ -2,6 +2,7 @@ import Study from "Study"
 import Failure from "whim/Failure"
 
 import Errors from "@/Errors"
+import SG from "@/SpiritGum"
 
 
 
@@ -17,8 +18,8 @@ check = Study.report(
       Errors.VFInvalidShape("xyz"),
       Failure.Failure("spirit-gum", "xyz", "Source did not match expected formatting"),
     ],
-    #[Errors.StaticError("a", "b"), Failure.Failure("spirit-gum", "a", "b")],
-    #[Errors.DynamicError("x"), Failure.Failure("spirit-gum", "dynamicError", "x")],
+    #[SG.StaticError("a", "b"), Failure.Failure("spirit-gum", "a", "b")],
+    #[SG.DynamicError("x"), Failure.Failure("spirit-gum", "dynamicError", "x")],
   ],
 )
 check(Errors.errorDomain)

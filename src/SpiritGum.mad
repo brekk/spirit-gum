@@ -1,2 +1,90 @@
-export LIBRARY = "spirit-gum"
-export VERSION = "0.2.4"
+import type { Maybe } from "Maybe"
+
+import type { Whim } from "whim"
+
+import { VERSION } from "@/Version"
+
+
+
+export VERSION
+export type VFileError = StaticError(String, String) | DynamicError(String)
+export alias LoopState = { done :: Boolean, failReason :: Maybe VFileError, valid :: Boolean }
+export type VFileLine
+  = InvalidLine(Integer, VFileError)
+  | ValidLine(Integer, String)
+  | EmptyLine(Integer)
+  | VirtualLine(String)
+export alias NumberedLine = #[Integer, String]
+alias Id = String
+export type VirtualFile state
+  = VirtualFile(
+    // name
+    String,
+    // rules
+    List (Rule state),
+    // inner shape
+    ConcreteFile state,
+  )
+export type ConcreteFile state
+  = ConcreteFile(
+    // source path
+    String,
+    // lines
+    List VFileLine,
+    // the metadata record
+    state,
+  )
+export alias BodyValidatorFunction a = a -> String -> Boolean
+export type BodyValidator a = BodyValidator(BodyValidatorFunction a)
+export alias LineValidatorFunction a = a -> Integer -> String -> Boolean
+export type LineValidator a = LineValidator(LineValidatorFunction a)
+export alias LineTransformerFunction a = a -> Integer -> String -> String
+export alias LineStateTransformerFunction a = a -> Integer -> String -> a
+export alias LineRawTransformerFunction a = a -> Integer -> String -> #[a, String]
+export type LineTransformer a
+  = LineTransformer(LineTransformerFunction a)
+  | LineStateTransformer(LineStateTransformerFunction a)
+  | LineRawTransformer(LineRawTransformerFunction a)
+export alias BodyTransformerFunction a = a -> List NumberedLine -> List NumberedLine
+export alias BodyStateTransformerFunction a = a -> List NumberedLine -> a
+export alias BodyRawTransformerFunction a = a -> List NumberedLine -> #[a, List NumberedLine]
+export type BodyTransformer a
+  = BodyTransformer(BodyTransformerFunction a)
+  | BodyStateTransformer(BodyStateTransformerFunction a)
+  | BodyRawTransformer(BodyRawTransformerFunction a)
+export type Rule a
+  = LineRule(
+    // fixable
+    Boolean,
+    // id
+    Id,
+    // validators
+    List (LineValidator a),
+    // transformers
+    List (LineTransformer a),
+  )
+  | BodyRule(
+    // fixable
+    Boolean,
+    // id
+    Id,
+    // validators
+    List (BodyValidator a),
+    // transformers
+    List (BodyTransformer a),
+  )
+export type Selection
+  = LineSelection(
+    // name
+    String,
+    // range start
+    Integer,
+    // range end
+    Integer,
+  )
+export alias Processor a state = String -> List (Rule a) -> a -> String -> ConcreteFile state
+export alias VFile a = Whim (VirtualFile a)
+export alias WhimCFile a = Whim (ConcreteFile a)
+export alias RendererFunction state = String -> List String -> state -> String
+export type Renderer state = Renderer(RendererFunction state)
+export type FileTemplate a = FileTemplate(ConcreteFile a, Renderer a)

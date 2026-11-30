@@ -4,21 +4,15 @@
     "apiInstances": [],
     "apiAliases": {},
     "apiInterfaces": {},
-    "apiNames": {
-      "LIBRARY": "String",
-      "VERSION": "String"
-    },
+    "apiNames": {"LIBRARY": "String", "VERSION": "String"},
     "apiTypes": {}
   },
   "llvmApi": {
     "apiInstances": [],
     "apiAliases": {},
     "apiInterfaces": {},
-    "apiNames": {
-      "LIBRARY": "String",
-      "VERSION": "String"
-    },
+    "apiNames": {"LIBRARY": "String", "VERSION": "String"},
     "apiTypes": {}
   },
-  "versionHash": "fbacc30a1f288ebf360ad2de66710082"
+  "versionHash": "fcb49aaec4f18ce6b88d5be3dd372ae9"
 }
