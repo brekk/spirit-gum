@@ -1,0 +1,101 @@
+import String from "String"
+
+import Exam from "exam"
+import Study from "study"
+
+import { StaticError } from "@/Errors"
+import Line from "@/Line"
+import Rule from "@/Rule"
+import { BodyValidator } from "@/Rule/Validator"
+import VFile from "@/VFile"
+
+
+
+minimumViableFile = VFile.ConcreteFile("yes", [], {})
+Study.report(VFile.path, "path", [#[minimumViableFile, "yes"]])
+Study.report(VFile.lines, "lines", [#[minimumViableFile, []]])
+Study.report(VFile.state, "lines", [#[minimumViableFile, {}]])
+Study.report(
+  pipe(
+    VFile.mapState((_) => ({ x: "yes" })),
+    VFile.state,
+  ),
+  "mapState",
+  [#[minimumViableFile, { x: "yes" }]],
+)
+Study.report(
+  pipe(
+    map(({ x }) => ({ x: x ++ x })),
+    VFile.state,
+  ),
+  "map",
+  [#[VFile.ConcreteFile("yes", [], { x: "hey" }), { x: "heyhey" }]],
+)
+Study.report(
+  pipe(
+    VFile.mapLines((x) => (x ++ x)),
+    VFile.lines,
+  ),
+  "mapLines",
+  [#[VFile.ConcreteFile("yes", [], { x: "hey" }), []]],
+)
+Study.report(
+  VFile.bodyToNumberedLines,
+  "bodyToNumberedLines",
+  [
+    #[
+      "yo\nhey\nthere\nhow are you?",
+      [#[1, "yo"], #[2, "hey"], #[3, "there"], #[4, "how are you?"]],
+    ],
+  ],
+)
+TEST_STATE = { test: "yes", important: "nope" }
+ALPHA = "a\nb\nc\nd\nelephant"
+noElephantsInTheBody = BodyValidator((_, bod) => !String.match("elephant", bod))
+elephantitisBodyRule = Rule.BodyRule(false, "elephantitis", [noElephantsInTheBody], [])
+Study.report(
+  VFile.runBodyValidation(TEST_STATE, ALPHA),
+  "runBodyValidation",
+  [#[[], true], #[[noElephantsInTheBody], false]],
+)
+Study.report(
+  VFile.validateBody(TEST_STATE, $, ALPHA),
+  "validateBody",
+  [
+    #[[], #[true, ALPHA]],
+    #[[elephantitisBodyRule], #[false, ALPHA]],
+    #[[Rule.LineRule(false, "thisIsActuallyALineRule", [], [])], #[true, ALPHA]],
+  ],
+)
+Study.report(
+  VFile.modifyBodyByRules($, TEST_STATE, ALPHA),
+  "modifyBodyByRules - doesn't apply validation (future test to fail)",
+  [
+    #[
+      [],
+      #[
+        TEST_STATE,
+        [
+          Line.ValidLine(1, "a"),
+          Line.ValidLine(2, "b"),
+          Line.ValidLine(3, "c"),
+          Line.ValidLine(4, "d"),
+          Line.ValidLine(5, "elephant"),
+        ],
+      ],
+    ],
+    #[
+      [elephantitisBodyRule],
+      #[
+        TEST_STATE,
+        [
+          Line.ValidLine(1, "a"),
+          Line.ValidLine(2, "b"),
+          Line.ValidLine(3, "c"),
+          Line.ValidLine(4, "d"),
+          Line.ValidLine(5, "elephant"),
+        ],
+      ],
+    ],
+  ],
+)

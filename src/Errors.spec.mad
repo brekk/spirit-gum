@@ -1,14 +1,25 @@
 import Study from "Study"
+import Failure from "whim/Failure"
 
 import Errors from "@/Errors"
 
 
 
-Study.report(
-  Study.caseN2(Errors.StaticError),
-  "StaticError",
+check = Study.report(
+  $,
+  "Breakable StaticError",
   [
-    #[#[Errors.VFInvalidSource, Errors.ERRORS.INVALID_SOURCE], Errors.InvalidSource],
-    #[#[Errors.VFInvalidShape, Errors.ERRORS.INVALID_SHAPE], Errors.InvalidShape],
+    #[
+      Errors.VFInvalidSource("xyz"),
+      Failure.Failure("spirit-gum", "xyz", "File source was invalid"),
+    ],
+    #[
+      Errors.VFInvalidShape("xyz"),
+      Failure.Failure("spirit-gum", "xyz", "Source did not match expected formatting"),
+    ],
+    #[Errors.StaticError("a", "b"), Failure.Failure("spirit-gum", "a", "b")],
+    #[Errors.DynamicError("x"), Failure.Failure("spirit-gum", "dynamicError", "x")],
   ],
 )
+check(Errors.errorDomain)
+check(breaks)

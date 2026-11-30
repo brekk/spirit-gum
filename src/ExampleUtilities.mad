@@ -2,18 +2,19 @@ import Compare from "Compare"
 import Fn from "Function"
 import IO from "IO"
 import String from "String"
-import Wish from "Wish"
+
+import Whim from "whim"
 
 
 
-export fillfull = (badMsg, goodMsg, wish) => Wish.fulfill(
+export fillfull = (badMsg, goodMsg, whim) => Whim.fulfill(
   (bad) => {
     IO.pTrace(badMsg, bad)
   },
   (good) => {
     IO.pTrace(goodMsg, good)
   },
-  wish,
+  whim,
 )
 export capitalize = Fn.when(
   pipe(

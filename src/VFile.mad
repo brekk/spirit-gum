@@ -1,7 +1,7 @@
 import type { Maybe } from "Maybe"
-import type { Wish } from "Wish"
 
-import type { VFileError } from "@/Errors"
+import type { Whim } from "whim"
+
 import type { VFileLine } from "@/Line"
 import type { Rule } from "@/Rule"
 import type { BodyTransformer } from "@/Rule/TransformerBody"
@@ -14,6 +14,10 @@ import { Just, Nothing } from "Maybe"
 import String from "String"
 import Wish from "Wish"
 
+import Whim from "whim"
+import { Failure } from "whim/Failure"
+
+import { ERRORS } from "@/Errors"
 import Errors from "@/Errors"
 import Line from "@/Line"
 import Log from "@/Log"
@@ -34,6 +38,7 @@ export type ConcreteFile state
   = ConcreteFile(
     // source path
     String,
+    // lines
     List VFileLine,
     // the metadata record
     state,
@@ -61,11 +66,11 @@ export mapLines = (f, m) => where(m) {
   ConcreteFile(i, b, x) =>
     ConcreteFile(i, f(b), x)
 }
-export forceVFileError = Wish.mapRej((_) => Errors.InvalidSource)
+export forceVFileError = Wish.mapRej((_) => Errors.VFInvalidSource("VFile"))
 bodyToNumberedLines :: String -> List NumberedLine
 export bodyToNumberedLines = pipe(
   String.lines,
-  List.mapWithIndex((x, i) => #[i, x]),
+  List.mapWithIndex((x, i) => #[i + 1, x]),
 )
 runBodyValidation :: a -> String -> List (BodyValidator a) -> Boolean
 export runBodyValidation = (_state, body, vals) => {
@@ -212,36 +217,38 @@ export vfileWithState = (vFileName, srcPath, rules, _state, rawBod) => pipe(
       #[valid, VirtualFile(vFileName, rules, concretizeBody(srcPath, rules, _state, body))]
   },
 )(rawBod)
-export alias VFile a = Wish VFileError (VirtualFile a)
-export alias WishCFile a = Wish VFileError (ConcreteFile a)
+export alias VFile a = Whim (VirtualFile a)
+export alias WhimCFile a = Whim (ConcreteFile a)
 vFileFromPath :: String -> String -> List (Rule a) -> a -> VFile a
 export vFileFromPath = (name, src, rules, _state) => pipe(
   File.read,
   forceVFileError,
+  Whim.fromBreakableWish,
   map(vfileWithState(name, src, rules, _state)),
   chain(
     where {
       #[valid, cFile] =>
         if (valid) {
-          Wish.good(cFile)
+          Whim.good(cFile)
         } else {
-          Wish.bad(Errors.InvalidShape)
+          Whim.bad(Failure("spirit-gum", "VFile", ERRORS.INVALID_SHAPE))
         }
     },
   ),
 )(src)
-fromPath :: String -> List (Rule a) -> a -> WishCFile a
+fromPath :: String -> List (Rule a) -> a -> WhimCFile a
 export fromPath = (src, rules, _state) => pipe(
   File.read,
   forceVFileError,
+  Whim.fromBreakableWish,
   map(cfileWithState(src, rules, _state)),
   chain(
     where {
       #[valid, cFile] =>
         if (valid) {
-          Wish.good(cFile)
+          Whim.good(cFile)
         } else {
-          Wish.bad(Errors.InvalidShape)
+          Whim.bad(Failure("spirit-gum", "VFile", ERRORS.INVALID_SOURCE))
         }
     },
   ),
@@ -251,5 +258,5 @@ export transform = (fn, file) => where(file) {
   ConcreteFile(p, _lines, _state) =>
     fn(p, _lines, _state)
 }
-postTransform :: ConcreteTransformer a b -> WishCFile a -> Wish VFileError b
+postTransform :: ConcreteTransformer a b -> WhimCFile a -> Whim b
 export postTransform = (fn, wfile) => map(transform(fn), wfile)
