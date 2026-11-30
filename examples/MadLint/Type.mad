@@ -5,7 +5,6 @@ import type { Maybe } from "Maybe"
 export type Definition
   = DefAlias(Boolean, String, String, #[Integer, Integer], Maybe (List String))
   | Def(Boolean, String, String, #[Integer, Integer], Maybe (List String))
-
 isAlias :: Definition -> Boolean
 export isAlias = where {
   DefAlias(_, _, _, _, _) =>
@@ -14,7 +13,6 @@ export isAlias = where {
   _ =>
     false
 }
-
 exported :: Definition -> Boolean
 export exported = where {
   DefAlias(x, _, _, _, _) =>
@@ -23,8 +21,6 @@ export exported = where {
   Def(x, _, _, _, _) =>
     x
 }
-
-
 name :: Definition -> String
 export name = where {
   DefAlias(_, x, _, _, _) =>
@@ -33,7 +29,6 @@ export name = where {
   Def(_, x, _, _, _) =>
     x
 }
-
 body :: Definition -> String
 export body = where {
   DefAlias(_, _, x, _, _) =>
@@ -42,7 +37,6 @@ export body = where {
   Def(_, _, x, _, _) =>
     x
 }
-
 range :: Definition -> #[Integer, Integer]
 export range = where {
   DefAlias(_, _, _, x, _) =>
@@ -51,7 +45,6 @@ export range = where {
   Def(_, _, _, x, _) =>
     x
 }
-
 cons :: Definition -> Maybe (List String)
 export cons = where {
   DefAlias(_, _, _, _, x) =>
@@ -60,9 +53,6 @@ export cons = where {
   Def(_, _, _, _, x) =>
     x
 }
-
-
 export PublicType = Def(true)
 export PrivateType = Def(false)
-
 export aliased = (check) => check ? DefAlias : Def

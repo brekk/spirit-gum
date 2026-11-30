@@ -36,9 +36,7 @@ import _VFile from "@/VFile"
 
 // export ERRORS
 export type VFileError
-
 export type VFileLine
-
 export InvalidLine = _Line.InvalidLine
 export ValidLine = _Line.ValidLine
 export EmptyLine = _Line.EmptyLine
@@ -52,7 +50,6 @@ export Line = {
   transformLine: _Line.transformLine,
   processRules: _Line.processRules,
 }
-
 export Rule = {
   bodyRule: _Rule.bodyRule,
   lineRule: _Rule.lineRule,
@@ -70,28 +67,22 @@ export Rule = {
   isLine: _Rule.isLine,
   validateLine: _Rule.validateLine,
 }
-
-
 export type BodyTransformerFunction
 export type BodyStateTransformerFunction
 export type BodyRawTransformerFunction
 export type LineTransformerFunction
 export type LineStateTransformerFunction
 export type LineRawTransformerFunction
-
 export BodyTransformer = BTransformer.BodyTransformer
 export BodyStateTransformer = BTransformer.BodyStateTransformer
 export BodyRawTransformer = BTransformer.BodyRawTransformer
 export LineTransformer = LTransformer.LineTransformer
 export LineStateTransformer = LTransformer.LineStateTransformer
 export LineRawTransformer = LTransformer.LineRawTransformer
-
 export type Renderer
 export type FileTemplate
-
 export FileTemplate = _Template.FileTemplate
 export Template = { renderWithConverter: _Template.renderWithConverter, render: _Template.render }
-
 export type Processor
 export type VirtualFile
 export type ConcreteFile
@@ -112,7 +103,6 @@ export VFile = {
   fromPath: _VFile.fromPath,
   postTransform: _VFile.postTransform,
 }
-
 import { assertEquals, test } from "Test"
 
 

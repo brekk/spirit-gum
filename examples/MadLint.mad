@@ -21,13 +21,11 @@ import VFile from "@/VFile"
 
 isSignature :: String -> Boolean
 isSignature = Fn.both(String.contains("::"), Shared.isUncommented)
-
 export alias State = {
   assignments :: List #[Integer, String, String],
   signatures :: List Signature,
   types :: List Definition,
 }
-
 captureSignatures :: State -> Integer -> String -> #[State, String]
 captureSignatures = (state, index, line) => #[
   if (isSignature(line)) {
@@ -54,7 +52,6 @@ captureSignatures = (state, index, line) => #[
   },
   line,
 ]
-
 captureAssignmentsAndExports = (state, index, line) => {
   match = String.match(Shared.REGEX.CAPTURING.ASSIGNMENT, line)
   return if (match) {
@@ -98,7 +95,6 @@ captureAssignmentsAndExports = (state, index, line) => {
     #[state, line]
   }
 }
-
 captureTypeOrAlias = (regex, aliased, state, index, line) => {
   match = String.match(regex, line)
   return if (match) {
@@ -138,10 +134,8 @@ captureTypeOrAlias = (regex, aliased, state, index, line) => {
 }
 captureTypes = captureTypeOrAlias(Shared.REGEX.CAPTURING.TYPES, false)
 captureAliases = captureTypeOrAlias(Shared.REGEX.CAPTURING.ALIAS, true)
-
 isUnclosedOpen = Fn.both(Fn.complement(String.contains(")")), String.startsWith("("))
 isUnopenedClose = Fn.both(Fn.complement(String.contains("(")), String.endsWith(")"))
-
 export processSignatures = (path, lines, state) => {
   cleanSig = (start, end, _lines, x) => x
       ++ " "
@@ -234,7 +228,6 @@ export processSignatures = (path, lines, state) => {
     )(state),
   )
 }
-
 nearestEmptyOrAssignment = (index, lines, sigs, assignments) => {
   helper = (ctx, xs) => ctx.done
     ? ctx.current
@@ -280,7 +273,6 @@ nearestEmptyOrAssignment = (index, lines, sigs, assignments) => {
   )(lines)
   return helper({ done: false, current: -1 }, allLines)
 }
-
 segment = (_lines, _range) => where(_range) {
   #[s, e] =>
     pipe(
@@ -293,7 +285,6 @@ segment = (_lines, _range) => where(_range) {
       map(Line.render),
     )(_lines)
 }
-
 extractTypeOrAliasName = pipe(
   String.split("="),
   List.first,
@@ -305,7 +296,6 @@ extractTypeOrAliasName = pipe(
   String.replace(Shared.REGEX.ALIAS, ""),
   String.trim,
 )
-
 extractConstructors = pipe(
   String.split("="),
   List.last,
@@ -316,7 +306,6 @@ extractConstructors = pipe(
     ),
   ),
 )
-
 finalizeType = (_lines, _state) => (fn, _ex, _name, _bod, _range, _cons) => where(_range) {
   #[s, e] =>
     if (e < 0) do {
@@ -339,8 +328,6 @@ finalizeType = (_lines, _state) => (fn, _ex, _name, _bod, _range, _cons) => wher
       fn(_ex, _name, _bod, _range, _cons)
     }
 }
-
-
 export processTypesAndAliases = (path, _lines, _state) => {
   finalize = finalizeType(_lines, _state)
   findEndsOfTypes = map(
@@ -364,7 +351,6 @@ export processTypesAndAliases = (path, _lines, _state) => {
     },
   )
 }
-
 typeSig = Rule.lineRule(
   false,
   "madlib/type-signature",
@@ -376,5 +362,4 @@ typeSig = Rule.lineRule(
 )
 types = Rule.lineRule(false, "madlib/type", [], [LineTransformer.ofLineRaw(captureTypes)])
 aliases = Rule.lineRule(false, "madlib/type/alias", [], [LineTransformer.ofLineRaw(captureAliases)])
-
 export RULES = IO.trace("RULES?", [typeSig, types, aliases])

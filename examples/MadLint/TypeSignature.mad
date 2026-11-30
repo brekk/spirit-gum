@@ -13,7 +13,6 @@ export type Signature
     // output
     String,
   )
-
 export exported = where {
   Signature(x, _, _, _, _, _) =>
     x
@@ -39,7 +38,5 @@ export output = where {
   Signature(_, _, _, _, _, x) =>
     x
 }
-
-
 export PublicSignature = Signature(true)
 export PrivateSignature = Signature(false)

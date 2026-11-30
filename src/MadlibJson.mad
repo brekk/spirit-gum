@@ -13,7 +13,6 @@ import VFile from "@/VFile"
 
 
 export alias MadlibDotWish = Wish VFileError MadlibDotJson
-
 read :: String -> MadlibDotWish
 export read = pipe(
   File.read,

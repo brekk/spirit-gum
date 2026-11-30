@@ -15,7 +15,6 @@ export fillfull = (badMsg, goodMsg, wish) => Wish.fulfill(
   },
   wish,
 )
-
 export capitalize = Fn.when(
   pipe(
     String.length,
@@ -27,7 +26,6 @@ export capitalize = Fn.when(
     )(s)
       ++ String.slice(1, String.length(s), s),
 )
-
 export REGEX = {
   NON_WORD_AND_SPACES: "[\\W\\s]",
   COMMA_SPACE_CLOSED: ",\\s\\)",
@@ -45,20 +43,16 @@ export REGEX = {
     ALIAS: "^(export)?\\s?alias\\>\\s?(.*)",
   },
 }
-
 export removeTrailingComma = String.replace(REGEX.COMMA_SPACE_CLOSED, " )")
-
 export slug = pipe(
   String.toLower,
   capitalize,
   String.trim,
   String.replace(REGEX.NON_WORD_AND_SPACES, " "),
 )
-
 export hasMadlibFile = String.match(REGEX.CAPTURING.MADLIB_FILE)
 export replaceMadlibFileByPattern = String.replace(REGEX.CAPTURING.MADLIB_FILE)
 export hasSlash = String.contains("/")
-
 export linkMadFilesToDomainWithPath = (domain, path, _, _, line) => Fn.when(
   hasMadlibFile,
   Fn.ifElse(
@@ -67,9 +61,6 @@ export linkMadFilesToDomainWithPath = (domain, path, _, _, line) => Fn.when(
     replaceMadlibFileByPattern("[$1.mad](" ++ domain ++ path ++ "/src/$1.mad)"),
   ),
 )(line)
-
-
 export linkMadFilesToGithub = linkMadFilesToDomainWithPath("//github.com")
-
 export isCommented = String.startsWith("//")
 export isUncommented = Fn.complement(isCommented)
