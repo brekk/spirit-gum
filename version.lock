@@ -1,18 +1,146 @@
 {
-  "buildHash": "2e608d91ea8e4f7fcb9e5e487ef66c60",
+  "buildHash": "25b50874dfb2862e091de608b13b1844",
   "jsApi": {
     "apiInstances": [],
-    "apiAliases": {},
+    "apiAliases": {
+      "LineRawTransformerFunction a": "(a -> Integer -> String -> #[a, String])",
+      "WhimCFile a": "(Whim (ConcreteFile a))",
+      "BodyStateTransformerFunction a": "(a -> List NumberedLine -> a)",
+      "VFile a": "(Whim (VirtualFile a))",
+      "NumberedLine": "#[Integer, String]",
+      "LoopState": "{ done :: Boolean, failReason :: Maybe VFileError, valid :: Boolean }",
+      "LineStateTransformerFunction a": "(a -> Integer -> String -> a)",
+      "Processor a state": "(String -> List (Rule a) -> a -> String -> ConcreteFile state)",
+      "BodyValidatorFunction a": "(a -> String -> Boolean)",
+      "LineValidatorFunction a": "(a -> Integer -> String -> Boolean)",
+      "RendererFunction state": "(String -> List String -> state -> String)",
+      "LineTransformerFunction a": "(a -> Integer -> String -> String)",
+      "BodyTransformerFunction a": "(a -> List NumberedLine -> List NumberedLine)",
+      "BodyRawTransformerFunction a": "(a -> List NumberedLine -> #[a, List NumberedLine])"
+    },
     "apiInterfaces": {},
-    "apiNames": {"LIBRARY": "String", "VERSION": "String"},
-    "apiTypes": {}
+    "apiNames": {
+      "src/Version.mad#VERSION": "String",
+      "VERSION": "String"
+    },
+    "apiTypes": {
+      "ConcreteFile state": [
+        "ConcreteFile String (List VFileLine) state"
+      ],
+      "Renderer state": [
+        "Renderer (RendererFunction state)"
+      ],
+      "BodyValidator a": [
+        "BodyValidator (BodyValidatorFunction a)"
+      ],
+      "Selection": [
+        "LineSelection String Integer Integer"
+      ],
+      "VirtualFile state": [
+        "VirtualFile String (List (Rule state)) (ConcreteFile state)"
+      ],
+      "LineTransformer a": [
+        "LineTransformer (LineTransformerFunction a)",
+        "LineStateTransformer (LineStateTransformerFunction a)",
+        "LineRawTransformer (LineRawTransformerFunction a)"
+      ],
+      "LineValidator a": [
+        "LineValidator (LineValidatorFunction a)"
+      ],
+      "Rule a": [
+        "LineRule Boolean Id (List (LineValidator a)) (List (LineTransformer a))",
+        "BodyRule Boolean Id (List (BodyValidator a)) (List (BodyTransformer a))"
+      ],
+      "VFileLine": [
+        "InvalidLine Integer VFileError",
+        "ValidLine Integer String",
+        "EmptyLine Integer",
+        "VirtualLine String"
+      ],
+      "VFileError": [
+        "StaticError String String",
+        "DynamicError String"
+      ],
+      "BodyTransformer a": [
+        "BodyTransformer (BodyTransformerFunction a)",
+        "BodyStateTransformer (BodyStateTransformerFunction a)",
+        "BodyRawTransformer (BodyRawTransformerFunction a)"
+      ],
+      "FileTemplate a": [
+        "FileTemplate (ConcreteFile a) (Renderer a)"
+      ]
+    }
   },
   "llvmApi": {
     "apiInstances": [],
-    "apiAliases": {},
+    "apiAliases": {
+      "LineRawTransformerFunction a": "(a -> Integer -> String -> #[a, String])",
+      "WhimCFile a": "(Whim (ConcreteFile a))",
+      "BodyStateTransformerFunction a": "(a -> List NumberedLine -> a)",
+      "VFile a": "(Whim (VirtualFile a))",
+      "NumberedLine": "#[Integer, String]",
+      "LoopState": "{ done :: Boolean, failReason :: Maybe VFileError, valid :: Boolean }",
+      "LineStateTransformerFunction a": "(a -> Integer -> String -> a)",
+      "Processor a state": "(String -> List (Rule a) -> a -> String -> ConcreteFile state)",
+      "BodyValidatorFunction a": "(a -> String -> Boolean)",
+      "LineValidatorFunction a": "(a -> Integer -> String -> Boolean)",
+      "RendererFunction state": "(String -> List String -> state -> String)",
+      "LineTransformerFunction a": "(a -> Integer -> String -> String)",
+      "BodyTransformerFunction a": "(a -> List NumberedLine -> List NumberedLine)",
+      "BodyRawTransformerFunction a": "(a -> List NumberedLine -> #[a, List NumberedLine])"
+    },
     "apiInterfaces": {},
-    "apiNames": {"LIBRARY": "String", "VERSION": "String"},
-    "apiTypes": {}
+    "apiNames": {
+      "src/Version.mad#VERSION": "String",
+      "VERSION": "String"
+    },
+    "apiTypes": {
+      "ConcreteFile state": [
+        "ConcreteFile String (List VFileLine) state"
+      ],
+      "Renderer state": [
+        "Renderer (RendererFunction state)"
+      ],
+      "BodyValidator a": [
+        "BodyValidator (BodyValidatorFunction a)"
+      ],
+      "Selection": [
+        "LineSelection String Integer Integer"
+      ],
+      "VirtualFile state": [
+        "VirtualFile String (List (Rule state)) (ConcreteFile state)"
+      ],
+      "LineTransformer a": [
+        "LineTransformer (LineTransformerFunction a)",
+        "LineStateTransformer (LineStateTransformerFunction a)",
+        "LineRawTransformer (LineRawTransformerFunction a)"
+      ],
+      "LineValidator a": [
+        "LineValidator (LineValidatorFunction a)"
+      ],
+      "Rule a": [
+        "LineRule Boolean Id (List (LineValidator a)) (List (LineTransformer a))",
+        "BodyRule Boolean Id (List (BodyValidator a)) (List (BodyTransformer a))"
+      ],
+      "VFileLine": [
+        "InvalidLine Integer VFileError",
+        "ValidLine Integer String",
+        "EmptyLine Integer",
+        "VirtualLine String"
+      ],
+      "VFileError": [
+        "StaticError String String",
+        "DynamicError String"
+      ],
+      "BodyTransformer a": [
+        "BodyTransformer (BodyTransformerFunction a)",
+        "BodyStateTransformer (BodyStateTransformerFunction a)",
+        "BodyRawTransformer (BodyRawTransformerFunction a)"
+      ],
+      "FileTemplate a": [
+        "FileTemplate (ConcreteFile a) (Renderer a)"
+      ]
+    }
   },
-  "versionHash": "fcb49aaec4f18ce6b88d5be3dd372ae9"
+  "versionHash": "25e64aa754c310d45c1e084d574c1bb0"
 }

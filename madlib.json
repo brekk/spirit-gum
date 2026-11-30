@@ -1,38 +1,35 @@
 {
   "name": "spirit-gum",
-  "version": "0.0.2",
+  "version": "0.4.0",
   "main": "src/SpiritGum.mad",
-  "importAliases": { ".": "src" },
+  "importAliases": {
+    ".": "src"
+  },
   "dependencies": [
     {
-      "name": "mad-at-json",
-      "description": "mad-at-json",
+      "minVersion": "0.7.0",
       "url": "https://github.com/brekk/mad-at-json/archive/refs/tags/v0.7.0.zip",
-      "minVersion": "0.7.0"
+      "description": "mad-at-json"
     },
     {
-      "name": "Study",
-      "description": "Study",
+      "minVersion": "0.2.0",
       "url": "https://github.com/brekk/study/archive/refs/tags/v0.2.0.zip",
-      "minVersion": "0.2.0"
+      "description": "Study"
     },
     {
-      "name": "PartyBus",
-      "description": "PartyBus",
+      "minVersion": "1.0.3",
       "url": "https://github.com/brekk/party-bus/archive/refs/tags/v1.0.3.zip",
-      "minVersion": "1.0.3"
+      "description": "PartyBus"
     },
     {
-      "name": "whim",
-      "description": "whim",
+      "minVersion": "3.0.4",
       "url": "https://github.com/brekk/whim/archive/refs/tags/v3.0.4.zip",
-      "minVersion": "3.0.4"
+      "description": "whim"
     },
     {
-      "name": "exam",
-      "description": "exam",
+      "minVersion": "0.0.1",
       "url": "https://github.com/brekk/exam/archive/refs/tags/v0.0.1.zip",
-      "minVersion": "0.0.1"
+      "description": "exam"
     }
   ]
 }
