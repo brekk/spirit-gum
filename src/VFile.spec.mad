@@ -1,3 +1,4 @@
+import List from "List"
 import String from "String"
 import Test from "Test"
 
@@ -9,7 +10,10 @@ import { Failure } from "whim/Failure"
 import Line from "@/Line"
 import Rule from "@/Rule"
 import {
+  BodyRawTransformer,
   BodyRule,
+  BodyStateTransformer,
+  BodyTransformer,
   BodyValidator,
   ConcreteFile,
   EmptyLine,
@@ -17,12 +21,19 @@ import {
   LineRule,
   ValidLine,
   VirtualFile,
+  VirtualLine,
 } from "@/SpiritGum"
 import VFile from "@/VFile"
 
 
 
 minimumViableFile = ConcreteFile("yes", [], {})
+doubleEveryLine = LineRawTransformer((state, i, x) => #[state, x ++ x])
+doubleTheBody = BodyRawTransformer((state, x) => #[state, x ++ x])
+append = BodyTransformer((state, lines) => [...lines, #[List.length(lines) + 1, "// cool"]])
+setProcessedTrue = BodyStateTransformer((state, x) => ({ ...state, processed: true }))
+doubleLineRule = LineRule(false, "linedouble", [], [doubleEveryLine])
+bodyDoubleRule = BodyRule(false, "bodydouble", [], [doubleTheBody, setProcessedTrue, append])
 Study.report(VFile.path, "path", [#[minimumViableFile, "yes"]])
 Study.report(VFile.lines, "lines", [#[minimumViableFile, []]])
 Study.report(VFile.state, "lines", [#[minimumViableFile, {}]])
@@ -60,7 +71,7 @@ Study.report(
     ],
   ],
 )
-TEST_STATE = { test: "yes", important: "nope" }
+TEST_STATE = { test: "yes", important: "nope", processed: false }
 ALPHA = "a\nb\nc\nd\nelephant"
 noElephantsInTheBody = BodyValidator((_, bod) => !String.match("elephant", bod))
 elephantitisBodyRule = BodyRule(false, "elephantitis", [noElephantsInTheBody], [])
@@ -76,6 +87,50 @@ Study.report(
     #[[], #[true, ALPHA]],
     #[[elephantitisBodyRule], #[false, ALPHA]],
     #[[LineRule(false, "thisIsActuallyALineRule", [], [])], #[true, ALPHA]],
+  ],
+)
+Study.report(
+  VFile.modifyBodyByRules($, TEST_STATE, ALPHA),
+  "modifyBodyByRules",
+  [
+    #[
+      [doubleLineRule],
+      #[
+        { important: "nope", test: "yes", processed: false },
+        [
+          ValidLine(1, "aa"),
+          ValidLine(2, "bb"),
+          ValidLine(3, "cc"),
+          ValidLine(4, "dd"),
+          ValidLine(5, "elephantelephant"),
+        ],
+      ],
+    ],
+  ],
+)
+Study.report(
+  VFile.modifyBodyByRules($, TEST_STATE, ALPHA),
+  "modifyBodyByRules - body rule raw",
+  [
+    #[
+      [bodyDoubleRule],
+      #[
+        { important: "nope", test: "yes", processed: true },
+        [
+          ValidLine(1, "a"),
+          ValidLine(2, "b"),
+          ValidLine(3, "c"),
+          ValidLine(4, "d"),
+          ValidLine(5, "elephant"),
+          ValidLine(1, "a"),
+          ValidLine(2, "b"),
+          ValidLine(3, "c"),
+          ValidLine(4, "d"),
+          ValidLine(5, "elephant"),
+          ValidLine(11, "// cool"),
+        ],
+      ],
+    ],
   ],
 )
 Study.report(
@@ -110,8 +165,6 @@ Study.report(
     ],
   ],
 )
-doubleEveryLine = LineRawTransformer((state, i, x) => #[state, x ++ x])
-doubleLineRule = LineRule(false, "linedouble", [], [doubleEveryLine])
 Study.report(
   VFile.concretizeBody("some/path", [doubleLineRule], {}),
   "concretizeBody",
