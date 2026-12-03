@@ -88,3 +88,4 @@ export alias WhimCFile a = Whim (ConcreteFile a)
 export alias RendererFunction state = String -> List String -> state -> String
 export type Renderer state = Renderer(RendererFunction state)
 export type FileTemplate a = FileTemplate(ConcreteFile a, Renderer a)
+export alias ConcreteTransformer a b = String -> List VFileLine -> a -> b

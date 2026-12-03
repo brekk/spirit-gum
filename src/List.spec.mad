@@ -1,12 +1,17 @@
 import List from "List"
 
-import { report } from "Study"
+import Study from "Study"
 
 import { accumulate } from "@/List"
 
 
 
-report(
+Study.report(
+  Study.caseN3(List.slice),
+  "negative indices do what?",
+  [#[#[0, -1, List.range(0, 3)], List.range(0, 2)]],
+)
+Study.report(
   accumulate($, List.range(0, 10)),
   "accumulate",
   [#[(x) => x * 2, [0, 2, 4, 6, 8, 10, 12, 14, 16, 18]]],

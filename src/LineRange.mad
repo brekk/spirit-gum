@@ -10,13 +10,13 @@ export start = where {
   LineSelection(_, s, _) =>
     s
 }
-export setStart = (s, x) => where(x) {
-  LineSelection(i, _, e) =>
-    LineSelection(i, s, e)
-}
 export end = where {
   LineSelection(_, _, e) =>
     e
+}
+export setStart = (s, x) => where(x) {
+  LineSelection(i, _, e) =>
+    LineSelection(i, s, e)
 }
 export setEnd = (e, x) => where(x) {
   LineSelection(i, s, _) =>

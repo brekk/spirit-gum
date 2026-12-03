@@ -4,6 +4,7 @@ import type {
   BodyTransformer,
   BodyValidator,
   ConcreteFile,
+  ConcreteTransformer,
   NumberedLine,
   Processor,
   Rule,
@@ -26,7 +27,6 @@ import Errors from "@/Errors"
 import Line from "@/Line"
 import Log from "@/Log"
 import Rule from "@/Rule"
-import Validator from "@/Rule/Validator"
 import {
   BodyRawTransformer,
   BodyRule,
@@ -243,7 +243,6 @@ export fromPath = (src, rules, _state) => pipe(
     },
   ),
 )(src)
-export alias ConcreteTransformer a b = String -> List VFileLine -> a -> b
 export transform = (fn, file) => where(file) {
   ConcreteFile(p, _lines, _state) =>
     fn(p, _lines, _state)
