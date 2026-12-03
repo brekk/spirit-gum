@@ -1,11 +1,23 @@
 import String from "String"
+import Test from "Test"
 
 import Exam from "exam"
 import Study from "study"
+import Whim from "whim"
+import { Failure } from "whim/Failure"
 
 import Line from "@/Line"
 import Rule from "@/Rule"
-import { BodyRule, BodyValidator, ConcreteFile, LineRule, ValidLine } from "@/SpiritGum"
+import {
+  BodyRule,
+  BodyValidator,
+  ConcreteFile,
+  EmptyLine,
+  LineRawTransformer,
+  LineRule,
+  ValidLine,
+  VirtualFile,
+} from "@/SpiritGum"
 import VFile from "@/VFile"
 
 
@@ -95,6 +107,167 @@ Study.report(
           ValidLine(5, "elephant"),
         ],
       ],
+    ],
+  ],
+)
+doubleEveryLine = LineRawTransformer((state, i, x) => #[state, x ++ x])
+doubleLineRule = LineRule(false, "linedouble", [], [doubleEveryLine])
+Study.report(
+  VFile.concretizeBody("some/path", [doubleLineRule], {}),
+  "concretizeBody",
+  [#["whatever", ConcreteFile("some/path", [ValidLine(1, "whateverwhatever")], {})]],
+)
+Study.report(
+  VFile.cfileWithState("some/path", [doubleLineRule], {}),
+  "cfileWithState",
+  [#["whatever", #[true, ConcreteFile("some/path", [ValidLine(1, "whateverwhatever")], {})]]],
+)
+Study.report(
+  VFile.vfileWithState("uhhh", "some/path", [doubleLineRule], {}),
+  "vfileWithState",
+  [
+    #[
+      "whatever",
+      #[
+        true,
+        VirtualFile(
+          "uhhh",
+          [doubleLineRule],
+          ConcreteFile("some/path", [ValidLine(1, "whateverwhatever")], {}),
+        ),
+      ],
+    ],
+  ],
+)
+noSpirits = BodyValidator((_, bod) => !String.match("spirit", bod))
+noSpiritsInBodyRule = BodyRule(false, "spirit", [noSpirits], [])
+Exam.failWithHandler(
+  pipe(
+    show,
+    Test.Error,
+  ),
+  pipe(
+    VFile.fromPath($, [noSpiritsInBodyRule], {}),
+    map((_) => {}),
+  ),
+  "fromPath, bad path",
+  [
+    #[
+      "spirit-gum.clown-car",
+      Test.Error(`Failure("spirit-gum", "VFile", "File source was invalid")`),
+    ],
+  ],
+)
+Exam.reportAsyncWithHandler(
+  pipe(
+    show,
+    mappend("shouldn't barf, but: "),
+    Test.Error,
+  ),
+  VFile.vFileFromPath($, "spirit-gum.clown-car", [doubleLineRule], {}),
+  "vFileFromPath, good path",
+  [
+    #[
+      "whatever",
+      VirtualFile(
+        "whatever",
+        [doubleLineRule],
+        ConcreteFile(
+          "spirit-gum.clown-car",
+          [
+            ValidLine(1, "spirit-gumspirit-gum"),
+            ValidLine(2, "- vfile- vfile"),
+            ValidLine(3, "- vfile:validator- vfile:validator"),
+            ValidLine(4, "- vfile:transformer- vfile:transformer"),
+            ValidLine(5, "- vfile:rule- vfile:rule"),
+            ValidLine(6, "- rule- rule"),
+            ValidLine(7, "- validator- validator"),
+            ValidLine(8, "- transformer- transformer"),
+            ValidLine(9, "- main- main"),
+            ValidLine(10, "- line- line"),
+            ValidLine(11, "- line:rule- line:rule"),
+            ValidLine(12, "- line:transformer- line:transformer"),
+            ValidLine(13, "- line:transformer:line- line:transformer:line"),
+            ValidLine(14, "- line:transformer:state- line:transformer:state"),
+            ValidLine(15, "- entity- entity"),
+            EmptyLine(16),
+          ],
+          {},
+        ),
+      ),
+    ],
+  ],
+)
+Exam.failable(
+  VFile.vFileFromPath($, "spirit-gum.clown-car", [noSpiritsInBodyRule], {}),
+  "vFileFromPath, bad path",
+  [#["will fail", Failure("spirit-gum", "VFile", "Source did not match expected formatting")]],
+)
+Exam.failable(
+  VFile.fromPath($, [noSpiritsInBodyRule], {}),
+  "fromPath, bad path",
+  [#["will fail", Failure("spirit-gum", "VFile", "File source was invalid")]],
+)
+Exam.asyncReportWithHandler(
+  pipe(
+    show,
+    Test.Error,
+  ),
+  VFile.fromPath($, [doubleLineRule], {}),
+  "fromPath, good path",
+  [
+    #[
+      "spirit-gum.clown-car",
+      ConcreteFile(
+        "spirit-gum.clown-car",
+        [
+          ValidLine(1, "spirit-gumspirit-gum"),
+          ValidLine(2, "- vfile- vfile"),
+          ValidLine(3, "- vfile:validator- vfile:validator"),
+          ValidLine(4, "- vfile:transformer- vfile:transformer"),
+          ValidLine(5, "- vfile:rule- vfile:rule"),
+          ValidLine(6, "- rule- rule"),
+          ValidLine(7, "- validator- validator"),
+          ValidLine(8, "- transformer- transformer"),
+          ValidLine(9, "- main- main"),
+          ValidLine(10, "- line- line"),
+          ValidLine(11, "- line:rule- line:rule"),
+          ValidLine(12, "- line:transformer- line:transformer"),
+          ValidLine(13, "- line:transformer:line- line:transformer:line"),
+          ValidLine(14, "- line:transformer:state- line:transformer:state"),
+          ValidLine(15, "- entity- entity"),
+          EmptyLine(16),
+        ],
+        {},
+      ),
+    ],
+  ],
+)
+Exam.reportAsyncWithHandler(
+  pipe(
+    show,
+    Test.Error,
+  ),
+  VFile.transform((src, rules, state) => Whim.good({ src, rules, state })),
+  "transform",
+  [
+    #[
+      ConcreteFile("spirit-gum.clown-car", [], {}),
+      { rules: [], src: "spirit-gum.clown-car", state: {} },
+    ],
+  ],
+)
+Exam.reportAsyncWithHandler(
+  pipe(
+    show,
+    Test.Error,
+  ),
+  VFile.postTransform((src, rules, state) => ({ src, rules, state })),
+  "postTransform",
+  [
+    #[
+      Whim.good(ConcreteFile("spirit-gum.clown-car", [], {})),
+      { rules: [], src: "spirit-gum.clown-car", state: {} },
     ],
   ],
 )

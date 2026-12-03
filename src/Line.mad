@@ -71,8 +71,7 @@ export isInvalid = where {
 }
 export hasNoRemainingLineRules = pipe(
   List.filter(Rule.isLine),
-  List.length,
-  Fn.equals(0),
+  List.isEmpty,
 )
 safeRender :: VFileLine -> Maybe String
 export safeRender = where {
